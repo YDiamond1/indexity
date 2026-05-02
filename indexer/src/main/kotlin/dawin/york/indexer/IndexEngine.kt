@@ -6,17 +6,16 @@ import java.nio.file.Path
 internal class IndexEngine(
     private val lexer: Lexer = WhitespaceLexer,
     private val index: TokenIndex<Path> = HashMapTokenIndex(),
+    private val isDebug: Boolean = false
 ) {
     suspend fun index(key: Path, reader: Reader) {
+        if(isDebug) println("tokenizing: $key")
         val tokens = lexer.tokenize(reader).toHashSet()
+        if(isDebug) println("adding to index: $key")
         index.add(key, tokens)
     }
 
     suspend fun remove(key: Path) = index.remove(key)
-
-    suspend fun removeUnder(dir: Path) {
-        index.keys().filter { it.startsWith(dir) }.forEach { index.remove(it) }
-    }
 
     fun search(token: String): Set<Path> = index.search(token)
 

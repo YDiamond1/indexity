@@ -9,8 +9,9 @@ import java.nio.file.Path
 
 fun main(args: Array<String>) = runBlocking {
     val prefixSearch = "--prefix-search" in args
+    val debug = "--debug" in args
     val index: TokenIndex<Path> = if (prefixSearch) TrieTokenIndex() else HashMapTokenIndex()
-    IndexServiceImpl(index = index).use { service ->
+    IndexServiceImpl(index = index, isDebug = debug).use { service ->
         Repl(service, prefixSearch = prefixSearch).run()
     }
 }

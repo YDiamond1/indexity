@@ -22,6 +22,7 @@ internal class FileWatcher(
     private val onCreated: (Path) -> Unit,
     private val onModified: (Path) -> Unit,
     private val onDeleted: (Path) -> Unit,
+    private val isDebug: Boolean = false
 ) {
     private val watchService = FileSystems.getDefault().newWatchService()
     private val stateMutex = Mutex()
@@ -55,7 +56,7 @@ internal class FileWatcher(
     }
 
     suspend fun unwatchFile(file: Path) = stateMutex.withLock {
-        trackedFiles.remove(file)
+        if(trackedFiles.remove(file)) return@withLock
         val dir = file.parent
         val count = (dirFileCount[dir] ?: 1) - 1
         if (count <= 0) {
@@ -71,7 +72,9 @@ internal class FileWatcher(
             while (isActive) {
                 val key = watchService.take()
                 val dir = keyToDir[key] ?: run { key.reset(); continue }
-                for (event in key.pollEvents()) {
+                val pollEvents = key.pollEvents()
+                for (event in pollEvents) {
+                    if(isDebug) println("${event.kind()} ${event.context()} ${event.count()}")
                     handleEvent(dir, event)
                 }
                 if (!key.reset()) keyToDir.remove(key)

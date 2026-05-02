@@ -67,25 +67,12 @@ class IndexServiceImplTest {
     }
 
     @Test
-    fun `addDirectory flat indexes direct files only`() = runBlocking {
-        val file = tempDir.resolve("a.txt").also { it.writeText("flat") }
-        val sub = tempDir.resolve("sub").also { it.createDirectory() }
-        val nested = sub.resolve("b.txt").also { it.writeText("nested") }
-
-        IndexServiceImpl().use { service ->
-            service.addDirectory(tempDir, recursive = false)
-            waitFor { file in service.search("flat") }
-            assertFalse(nested in service.search("nested"))
-        }
-    }
-
-    @Test
     fun `addDirectory recursive indexes nested files`() = runBlocking {
         val sub = tempDir.resolve("sub").also { it.createDirectory() }
         val nested = sub.resolve("b.txt").also { it.writeText("deep") }
 
         IndexServiceImpl().use { service ->
-            service.addDirectory(tempDir, recursive = true)
+            service.addDirectory(tempDir)
             waitFor { nested in service.search("deep") }
         }
     }
@@ -104,7 +91,7 @@ class IndexServiceImplTest {
     @Test
     fun `removeDirectory removes all its files from the index`() = runBlocking {
         val file = tempDir.resolve("a.txt").also { it.writeText("bye") }
-        IndexServiceImpl().use { service ->
+        IndexServiceImpl(isDebug = true).use { service ->
             service.addDirectory(tempDir)
             waitFor { file in service.search("bye") }
             service.removeDirectory(tempDir)

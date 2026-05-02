@@ -33,7 +33,13 @@ internal class Repl(private val service: IndexService, private val prefixSearch:
                 parts[0] == "list" -> {
                     val files = service.indexedFiles()
                     if (files.isEmpty()) println("(no files indexed)")
-                    else files.sorted().forEach(::println)
+                    else {
+                        if (files.size > 20) {
+                            println("Too much to show. Indexed ${files.size} files")
+                        } else {
+                            files.forEach(::println)
+                        }
+                    }
                     false
                 }
 
@@ -43,7 +49,7 @@ internal class Repl(private val service: IndexService, private val prefixSearch:
                     if (results.isEmpty()) println("No results for '$token'")
                     else {
                         println("${results.size} result(s) for '$token':")
-                        results.sorted().forEach { println("  $it") }
+                        results.forEach { println("  $it") }
                     }
                     false
                 }
@@ -70,9 +76,7 @@ internal class Repl(private val service: IndexService, private val prefixSearch:
 
                 parts[0] == "add" && parts.size >= 3 && parts[1] == "dir" -> {
                     val path = Path.of(parts[2])
-                    val recursive = "--flat" !in parts
-                    val mode = if (recursive) "recursive" else "flat"
-                    service.addDirectory(path, recursive)
+                    service.addDirectory(path)
                         .onSuccess { println("number of opened ${it.opened}") }
                         .onFailure { println("Error: ${it.message}") }
                     false
@@ -96,7 +100,6 @@ internal class Repl(private val service: IndexService, private val prefixSearch:
             Commands:
               add file <path>           Index a single file
               add dir <path>            Index directory recursively
-              add dir <path> --flat     Index directory non-recursively
               remove <path>             Remove file or directory from index
               search <word>             $searchDescription
               list                      List all indexed files

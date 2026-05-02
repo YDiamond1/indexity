@@ -18,5 +18,5 @@ class RegexLexer(private val delimiterPattern: Regex) : Lexer {
 }
 
 val WhitespaceLexer: Lexer = Lexer { reader ->
-    RegexLexer(Regex("\\s+")).tokenize(reader).map { it.lowercase() }
+    RegexLexer(Regex("\\s+")).tokenize(reader)
 }
